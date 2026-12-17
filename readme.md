@@ -16,6 +16,7 @@ quick start, then the example that fits your project.
 | [`mediafoundation/`](mediafoundation) | C++ | Windows | Media Foundation capture, UVC extension unit reads and writes, Y16 and telemetry |
 | [`avfoundation/`](avfoundation) | Objective-C | macOS | AVFoundation preview and recording (`PT1Recorder`) |
 
+- [Related repositories](#related-repositories)
 - [Linux](#linux)
 - [Raspberry Pi](#raspberry-pi)
 - [Windows](#windows)
@@ -23,6 +24,14 @@ quick start, then the example that fits your project.
 - [Lepton controls](#lepton-controls)
 - [Troubleshooting](#troubleshooting)
 - [License](#license)
+
+
+## Related repositories
+
+- [pylepton](https://github.com/groupgets/pylepton): Python library for capturing images from a FLIR Lepton over SPI, for example on a Raspberry Pi.
+- [LeptonModule](https://github.com/groupgets/LeptonModule): C and C++ examples for reading a FLIR Lepton over SPI on a Raspberry Pi, and breakout board hardware files.
+- [GetThermal](https://github.com/groupgets/GetThermal): thermal camera viewer application for PureThermal boards over USB.
+- [PureThermal-Firmware](https://github.com/groupgets/PureThermal-Firmware): firmware source for PureThermal boards, with firmware releases.
 
 
 ## Linux
@@ -64,15 +73,22 @@ To scale to a fixed size:
     ! videoscale ! video/x-raw,width=640,height=480 ! videoconvert ! ximagesink
 
 If you leave out the format, gstreamer may pick the raw format and show a black image (see
-[Troubleshooting](#troubleshooting)). The board can natively capture these raw types, among others:
+[below](#gstreamer-shows-a-black-image-with-white-dots-at-the-bottom)). The board can natively capture these raw types, among others:
 
-    video/x-raw,format=BGR         libv4l2 emulates this type on Linux < 4.0
+    video/x-raw,format=BGR
     video/x-raw,format=RGB16
     video/x-raw,format=GRAY8
     video/x-raw,format=GRAY16_LE   raw IR data, looks nearly black on screen due to its large range
     video/x-raw,format=UYVY
 
 gstreamer can also record video and stills, and stream to remote network locations.
+
+#### gstreamer shows a black image with white dots at the bottom
+
+Without a format, gstreamer can pick a raw 16-bit mode. The image looks almost black because of the raw
+data's large range, though a hot object in front of the camera shows faintly. On a Lepton 3.x, whose native
+resolution is 160x120, the two extra rows at the bottom in this mode are telemetry data. Add
+`video/x-raw,format=UYVY` to the pipeline as in the examples above.
 
 ### Python: uvc-radiometry.py and uvc-deviceinfo.py
 
@@ -238,12 +254,6 @@ Description Document for the layout of each value.
 A Raspberry Pi running Raspberry Pi OS is a Linux host, so everything in the [Linux](#linux) section applies
 (the quick start, gstreamer, the Python examples and the V4L2 example).
 
-### Quick start
-
-    sudo apt-get install v4l-utils guvcview
-    v4l2-ctl --list-devices
-    guvcview
-
 ### Raspberry Pi 5: small black line in the image
 
 A small black line in the frame is most often seen on the Raspberry Pi 5. Earlier models are not known to show it.
@@ -384,19 +394,8 @@ with these examples.
 
 ## Troubleshooting
 
-### gstreamer shows a black image with white dots at the bottom
-
-Without a format, gstreamer can pick a raw 16-bit mode. The image looks almost black because of the raw
-data's large range, though a hot object in front of the camera shows faintly. On a Lepton 3.x, whose native
-resolution is 160x120, the two extra rows at the bottom in this mode are telemetry data. Add
-`video/x-raw,format=UYVY` to the pipeline as in the [gstreamer](#gstreamer) examples.
-
-### Linux kernels older than 4.0 with V4L and OpenCV
-
-Linux kernels before 4.0 don't match the UVC format `UVC_GUID_FORMAT_BGR3` with `V4L2_PIX_FMT_BGR24`. Applications
-that use libv4l and need BGR24, such as OpenCV's `VideoCapture`, fall back to converting RGB565 to RGB24 or BGR24
-in software, which loses color resolution and costs CPU.
-
+For problems with PureThermal boards over USB, see the shared
+[compatibility and troubleshooting guide](https://github.com/groupgets/LeptonModule/blob/master/docs/troubleshooting.md) in LeptonModule.
 
 ## License
 
